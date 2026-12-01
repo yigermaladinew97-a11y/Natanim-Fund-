@@ -11,6 +11,7 @@ const {
   DEFAULT_CBE_ACCOUNT_NUMBER,
   DEFAULT_CBE_ACCOUNT_NAME,
 } = require('../src/services/accounting');
+const { handleShowBankInfo } = require('../src/handlers/bankInfo');
 
 test('Church Bank Accounts & Info Management Tests', async (t) => {
   const testDbPath = path.resolve(process.cwd(), 'data', 'test_bank_info.db');
@@ -73,6 +74,22 @@ test('Church Bank Accounts & Info Management Tests', async (t) => {
       () => setCbeAccountDetails({ accountNumber: '1000123456789', accountName: 'A', actorTelegramId: '1' }),
       /at least 2 characters/
     );
+  });
+
+  await t.test('4. handleShowBankInfo replies with bank info and inline keyboard without ReferenceError', async () => {
+    let repliedText = null;
+    let repliedExtra = null;
+    const mockCtx = {
+      state: { role: 'admin' },
+      reply: async (text, extra) => {
+        repliedText = text;
+        repliedExtra = extra;
+      },
+    };
+
+    await handleShowBankInfo(mockCtx);
+    assert.ok(repliedText && repliedText.includes('1000999888777'));
+    assert.ok(repliedExtra && repliedExtra.reply_markup && repliedExtra.reply_markup.inline_keyboard.length === 2);
   });
 
   cleanup();
